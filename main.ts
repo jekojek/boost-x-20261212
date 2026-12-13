@@ -1,6 +1,8 @@
 // Boost X entry validator: reads POSTS.json, checks 1-4 distinct X post URLs
 // from one handle, then copies it byte-for-byte to the output directory.
 // The house reads POSTS.json from the repository; nothing written here is scored.
+// Revised after a local run: reject non-string entries explicitly so a malformed
+// POSTS.json fails with a clear message instead of a pattern-match crash.
 import { copyFileSync, mkdirSync, readFileSync } from 'node:fs';
 import { join } from 'node:path';
 
@@ -17,6 +19,10 @@ const pattern = /^https:\/\/x\.com\/([A-Za-z0-9_]+)\/status\/(\d+)$/;
 const handles = new Set();
 const ids = new Set();
 for (const post of posts) {
+  if (typeof post !== 'string') {
+    console.error('every post must be a string address');
+    process.exit(1);
+  }
   const match = pattern.exec(post);
   if (!match) {
     console.error(`not an X post address: ${post}`);
